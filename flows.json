@@ -1,0 +1,1169 @@
+[
+    {
+        "id": "07d5b8bebb60c751",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "45c0178bf5462f5a",
+        "type": "http in",
+        "z": "07d5b8bebb60c751",
+        "name": "POST",
+        "url": "/api/data",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 610,
+        "y": 600,
+        "wires": [
+            [
+                "768b81d08df8abf5",
+                "394c658846f2e14d"
+            ]
+        ]
+    },
+    {
+        "id": "768b81d08df8abf5",
+        "type": "json",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 830,
+        "y": 600,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0050605f5efd167d",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "mappatura grafico",
+        "func": "var temperature = msg.payload.temperature;\nvar humidity = msg.payload.humidity;\nvar soil_moisture = msg.payload.soilMoisture;  // Assumi che 'soilMoisture' sia il valore dal sensore di umidità del terreno\n\nvar tempMsg = {\n    payload: temperature,\n    topic: \"Temperatura\"\n};\n\nvar humMsg = {\n    payload: humidity,\n    topic: \"Umidità\"\n};\n// Crea un messaggio per l'umidità del terreno\nvar soilHumMsg = {\n    payload: soil_moisture,\n    topic: \"Umidità Terreno\"\n};\n\nreturn [[tempMsg, humMsg, soilHumMsg]];\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1250,
+        "y": 800,
+        "wires": [
+            [
+                "70fe8268fb6f0c4a"
+            ]
+        ]
+    },
+    {
+        "id": "b365a291981ce704",
+        "type": "debug",
+        "z": "07d5b8bebb60c751",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1450,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "3654b8024f115dd0",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "temp&hum",
+        "func": "\nif (msg.payload.temperature && msg.payload.humidity) {\n    msg.payload = {\n        temperature: msg.payload.temperature,\n        humidity: msg.payload.humidity\n    };\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1220,
+        "y": 620,
+        "wires": [
+            [
+                "4e5923102e9dbdef",
+                "2acf146c846df8bc",
+                "7eef3ed96b9ce14e"
+            ]
+        ]
+    },
+    {
+        "id": "1a797ee69b497484",
+        "type": "remote-access",
+        "z": "07d5b8bebb60c751",
+        "confignode": "42e59ef07fc79ff1",
+        "name": "",
+        "verbose": 0,
+        "x": 610,
+        "y": 1180,
+        "wires": [
+            [],
+            []
+        ]
+    },
+    {
+        "id": "bb020001dcf99f5a",
+        "type": "remote-notification",
+        "z": "07d5b8bebb60c751",
+        "confignode": "42e59ef07fc79ff1",
+        "name": "",
+        "notificationTitle": "payload.title",
+        "notificationTitleType": "msg",
+        "notificationBody": "payload.body",
+        "notificationBodyType": "msg",
+        "notificationSound": "default",
+        "notificationSoundComputed": "payload.sound",
+        "notificationSoundComputedType": "msg",
+        "output": 1,
+        "x": 630,
+        "y": 1100,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "394c658846f2e14d",
+        "type": "trigger",
+        "z": "07d5b8bebb60c751",
+        "name": "Timeout rilevamento",
+        "op1": "",
+        "op2": "OFFLINE",
+        "op1type": "nul",
+        "op2type": "str",
+        "duration": "30",
+        "extend": true,
+        "overrideDelay": false,
+        "units": "s",
+        "reset": "",
+        "bytopic": "all",
+        "topic": "",
+        "outputs": 1,
+        "x": 640,
+        "y": 740,
+        "wires": [
+            [
+                "745ee6aa343ce606"
+            ]
+        ]
+    },
+    {
+        "id": "745ee6aa343ce606",
+        "type": "switch",
+        "z": "07d5b8bebb60c751",
+        "name": "Controlla Stato",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "OFFLINE",
+                "vt": "str"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 650,
+        "y": 860,
+        "wires": [
+            [
+                "996ca4d5d2d5062c"
+            ],
+            [
+                "adb1c5d3b85599af"
+            ]
+        ]
+    },
+    {
+        "id": "996ca4d5d2d5062c",
+        "type": "debug",
+        "z": "07d5b8bebb60c751",
+        "name": "Schedina Offline",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 860,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "adb1c5d3b85599af",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "Crea Notifica",
+        "func": "msg.payload = {\n    title: \"Schedina Online\",\n    message: \"Node-RED sta ricevendo dati dalla schedina\",\n    priority: \"normal\"\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 610,
+        "y": 980,
+        "wires": [
+            [
+                "bb020001dcf99f5a"
+            ]
+        ]
+    },
+    {
+        "id": "7963395e56b276d0",
+        "type": "http in",
+        "z": "07d5b8bebb60c751",
+        "name": "Ricevi richiesta controllo",
+        "url": "/api/control",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 990,
+        "y": 940,
+        "wires": [
+            [
+                "ee1da73ea05cbe6e"
+            ]
+        ]
+    },
+    {
+        "id": "ee1da73ea05cbe6e",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "Genera comando relè",
+        "func": "// ------------------------ Funzione di controllo Node-RED ------------------------\n// Scopo: determinare lo stato di pompa, riscaldatore e ventola\n//        dando priorità a eventuali comandi manuali provenienti dalla dashboard\n//        e, in loro assenza, applicare semplici regole automatiche\n// --------------------------------------------------------------------------------\n\n// Inizializza gli attuatori a 0 (0 = OFF, 1 = ON)\nlet pump = 0;   // Pompa di irrigazione\nlet heat = 0;   // Riscaldatore\nlet fan = 0;   // Ventola di ventilazione\n\n// ---------------------- Lettura valori dal contesto di flusso -------------------\nlet soil = flow.get(\"soil_moisture\") || 0; // Umidità suolo (0-1023, valore ADC)\nlet temp = flow.get(\"temperature\") || 0; // Temperatura ambiente in °C\nlet hum = flow.get(\"humidity\") || 0; // Umidità relativa in %\n\nlet manual_pump = flow.get(\"manual_pump\"); // Override manuale pompa (0/1)\nlet manual_heat = flow.get(\"manual_heat\"); // Override manuale riscaldatore (0/1)\nlet manual_fan = flow.get(\"manual_fan\");  // Override manuale ventola (0/1)\n\n// ----------------------------- Logica di automazione ----------------------------\n\n// POMPA: priorità al comando manuale, altrimenti irriga se il suolo è secco\nif (manual_pump !== undefined) {            // Se impostato dalla dashboard…\n    pump = parseInt(manual_pump);           // … usa il valore manuale\n} else if (soil < 300) {                    // Altrimenti irriga se soil < 300\n    pump = 1;\n}\n\n// RISCALDATORE: priorità al comando manuale, altrimenti accende se fa freddo\nif (manual_heat !== undefined) {\n    heat = parseInt(manual_heat);\n} else if (temp < 20) {                     // Temperatura sotto i 20 °C\n    heat = 1;\n}\n\n// VENTOLA: priorità al comando manuale, altrimenti accende se fa caldo o umido\nif (manual_fan !== undefined) {\n    fan = parseInt(manual_fan);\n} else if (temp > 25 || hum > 70) {         // Temp > 25 °C **oppure** Umidità > 70 %\n    fan = 1;\n}\n\n// ----------------------------- Output verso NodeMCU -----------------------------\nmsg.payload = `pump:${pump} heat:${heat} fan:${fan}`; // Es.: \"pump:1 heat:0 fan:1\"\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 940,
+        "wires": [
+            [
+                "34dab2841c214cc3",
+                "35ad132166d87e82"
+            ]
+        ]
+    },
+    {
+        "id": "34dab2841c214cc3",
+        "type": "http response",
+        "z": "07d5b8bebb60c751",
+        "name": "Response GET",
+        "statusCode": "",
+        "headers": {},
+        "x": 1650,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "e861089501585378",
+        "type": "comment",
+        "z": "07d5b8bebb60c751",
+        "name": "AUTOMAZIONI",
+        "info": "",
+        "x": 950,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "1f661683c0f992f5",
+        "type": "comment",
+        "z": "07d5b8bebb60c751",
+        "name": "READ - ELABORAZIONE DATI",
+        "info": "",
+        "x": 670,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "70fe8268fb6f0c4a",
+        "type": "ui_chart",
+        "z": "07d5b8bebb60c751",
+        "name": "Grafico ",
+        "group": "5abc95d5fefc5458",
+        "order": 10,
+        "width": 4,
+        "height": 3,
+        "label": "grafico temperatura e umidità",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#ff4013",
+            "#3a88fe",
+            "#00c7fc",
+            "#ff4013",
+            "#3a88fe",
+            "#d62728",
+            "#e32400",
+            "#3a88fe",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "x": 1660,
+        "y": 800,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dc235883bb89fbdc",
+        "type": "ui_gauge",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "group": "5abc95d5fefc5458",
+        "order": 3,
+        "width": 4,
+        "height": 3,
+        "gtype": "wave",
+        "title": "Terreno",
+        "label": "%",
+        "format": "{{msg.payload}}",
+        "min": 0,
+        "max": "100",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "30",
+        "seg2": "70",
+        "x": 1660,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "4e5923102e9dbdef",
+        "type": "ui_gauge",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "group": "5abc95d5fefc5458",
+        "order": 1,
+        "width": 4,
+        "height": 3,
+        "gtype": "gage",
+        "title": "Temperatura",
+        "label": "gradi C",
+        "format": "{{msg.payload.temperature}}",
+        "min": 0,
+        "max": "50",
+        "colors": [
+            "#00b500",
+            "#ff4013",
+            "#ca3838"
+        ],
+        "seg1": "10",
+        "seg2": "30",
+        "x": 1680,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "d66f00a8bb91f514",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "Luce",
+        "func": "let light = msg.payload.light_level;\n\nif (light === 0) {\n    msg.payload = \"Buio\";\n} else {\n    msg.payload = \"luce\";\n}\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1190,
+        "y": 580,
+        "wires": [
+            [
+                "d8c7d100dbb5891a",
+                "f56b63b379e4f3b4"
+            ]
+        ]
+    },
+    {
+        "id": "1d150e84f48dc013",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "Salvataggio Dati",
+        "func": "// Estrae i dati dal payload JSON ricevuto\nlet temperature = msg.payload.temperature;\nlet humidity = msg.payload.humidity;\nlet soil = msg.payload.soil_moisture;\nlet light = msg.payload.light_level;\n\n// Salva i dati nel contesto di flusso\nflow.set(\"temperature\", temperature);\nflow.set(\"humidity\", humidity);\nflow.set(\"soil_moisture\", soil);\nflow.set(\"light_level\", light);\n\n// Opzionale: stampa per debugging\nnode.warn(\"Dati salvati: \" + JSON.stringify(msg.payload));\n\n// Restituisce il messaggio per eventuali nodi successivi\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1180,
+        "y": 460,
+        "wires": [
+            [
+                "b365a291981ce704",
+                "ee1da73ea05cbe6e"
+            ]
+        ]
+    },
+    {
+        "id": "35ad132166d87e82",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "Rileva stato Relè",
+        "func": "// msg.payload contiene: \"pump:1 heat:0 fan:1\"\nlet parts = msg.payload.split(\" \");\nlet state = {\n    pump: parts[0].split(\":\")[1],\n    heat: parts[1].split(\":\")[1],\n    fan: parts[2].split(\":\")[1]\n};\nmsg.pumpState = state.pump;\nmsg.heatState = state.heat;\nmsg.fanState = state.fan;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1560,
+        "y": 1040,
+        "wires": [
+            [
+                "0a36d9a6e1b9a518"
+            ]
+        ]
+    },
+    {
+        "id": "0a36d9a6e1b9a518",
+        "type": "ui_text",
+        "z": "07d5b8bebb60c751",
+        "group": "5abc95d5fefc5458",
+        "order": 9,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Stato attuatori",
+        "format": "{{msg.payload}}",
+        "layout": "col-center",
+        "x": 1750,
+        "y": 1140,
+        "wires": []
+    },
+    {
+        "id": "2acf146c846df8bc",
+        "type": "ui_gauge",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "group": "5abc95d5fefc5458",
+        "order": 2,
+        "width": 4,
+        "height": 3,
+        "gtype": "gage",
+        "title": "Umidità",
+        "label": "%",
+        "format": "{{msg.payload.humidity}}",
+        "min": 0,
+        "max": "50",
+        "colors": [
+            "#00b500",
+            "#ffc677",
+            "#a8c6fe"
+        ],
+        "seg1": "10",
+        "seg2": "30",
+        "x": 1660,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "d8c7d100dbb5891a",
+        "type": "ui_text",
+        "z": "07d5b8bebb60c751",
+        "group": "5abc95d5fefc5458",
+        "order": 4,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Stato Luce",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 1680,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "4b050dd870bc5ecb",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "YL-69",
+        "func": "// Estrae il valore dell'umidità del suolo dal payload ricevuto\nlet soil_Moisture = msg.payload.soil_moisture;\n\n// Imposta solo quel valore come payload in uscita\nmsg.payload = soil_Moisture;\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1200,
+        "y": 540,
+        "wires": [
+            [
+                "6548b9cd136e288b",
+                "dc235883bb89fbdc"
+            ]
+        ]
+    },
+    {
+        "id": "8f9c18a3b08291a3",
+        "type": "comment",
+        "z": "07d5b8bebb60c751",
+        "name": "REMOTE",
+        "info": "",
+        "x": 590,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "0572c0c679e007a0",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "Irrigazione manuale",
+        "func": "flow.set(\"manual_pump\", msg.payload ? 1 : 0);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1010,
+        "y": 1100,
+        "wires": [
+            [
+                "ce99f0d04ab5d8fd"
+            ]
+        ]
+    },
+    {
+        "id": "9df14d3268595489",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "Ventola manuale",
+        "func": "flow.set(\"manual_fan\", msg.payload ? 1 : 0);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1020,
+        "y": 1140,
+        "wires": [
+            [
+                "427084b59322decf"
+            ]
+        ]
+    },
+    {
+        "id": "1a5dc908e91990df",
+        "type": "function",
+        "z": "07d5b8bebb60c751",
+        "name": "Riscaldamento manuale",
+        "func": "flow.set(\"manual_heat\", msg.payload ? 1 : 0);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 990,
+        "y": 1180,
+        "wires": [
+            [
+                "6cfa7bdcaf98083c"
+            ]
+        ]
+    },
+    {
+        "id": "ce99f0d04ab5d8fd",
+        "type": "ui_switch",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "label": "Irrigazione manuale",
+        "tooltip": "",
+        "group": "5abc95d5fefc5458",
+        "order": 6,
+        "width": 4,
+        "height": 1,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "x": 1310,
+        "y": 1100,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "427084b59322decf",
+        "type": "ui_switch",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "label": "Ventilazione manuale",
+        "tooltip": "",
+        "group": "5abc95d5fefc5458",
+        "order": 8,
+        "width": 4,
+        "height": 1,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "x": 1320,
+        "y": 1140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6cfa7bdcaf98083c",
+        "type": "ui_switch",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "label": "Riscaldamento manuale",
+        "tooltip": "",
+        "group": "5abc95d5fefc5458",
+        "order": 5,
+        "width": 4,
+        "height": 1,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "x": 1330,
+        "y": 1180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f56b63b379e4f3b4",
+        "type": "debug",
+        "z": "07d5b8bebb60c751",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1430,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "7eef3ed96b9ce14e",
+        "type": "debug",
+        "z": "07d5b8bebb60c751",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1430,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "6548b9cd136e288b",
+        "type": "debug",
+        "z": "07d5b8bebb60c751",
+        "name": "debug 5",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1430,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "46c9f17af41ac8ac",
+        "type": "inject",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "props": [
+            {
+                "p": "payload.temperature",
+                "v": "17",
+                "vt": "num"
+            },
+            {
+                "p": "payload.humidity",
+                "v": "50",
+                "vt": "num"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "x": 800,
+        "y": 300,
+        "wires": [
+            [
+                "3654b8024f115dd0",
+                "0050605f5efd167d",
+                "1d150e84f48dc013"
+            ]
+        ]
+    },
+    {
+        "id": "66efd0e8217c6161",
+        "type": "inject",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "props": [
+            {
+                "p": "payload.soil_moisture",
+                "v": "30",
+                "vt": "num"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 780,
+        "y": 380,
+        "wires": [
+            [
+                "4b050dd870bc5ecb",
+                "1d150e84f48dc013"
+            ]
+        ]
+    },
+    {
+        "id": "8cfc367eccc5c1fb",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "2595e56ab092a9e7",
+        "order": 1,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "4dd6562f5536a564",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "2595e56ab092a9e7",
+        "order": 1,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "729a0bc2523f252e",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 1,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "23c6cbd54592256c",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 2,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "1a44ab658281441e",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 3,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "51dbd56a825810a7",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 6,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "7d0f80b0c754192e",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 7,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "3ce2988b4a3075f7",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 8,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "5e0ad1ab83e747ae",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 9,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "e85a68305d0362f5",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 10,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "2df9a5fb97aba830",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 11,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "ce48b0f2d6a434b3",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 12,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "30e41a26565c1287",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 13,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "f2619c8bb08d5255",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 15,
+        "width": 3,
+        "height": 1
+    },
+    {
+        "id": "52fcef69d2f7c06f",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 17,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "6425615854d1e5e2",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 18,
+        "width": 6,
+        "height": 1
+    },
+    {
+        "id": "a3a83d9ba1176b81",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 19,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "e2935b4574eb5166",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 21,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "9acd0f340b1ae66b",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 22,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "3329b29d41153572",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 24,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "a9c1864fc80b3a61",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 25,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "dd089589c8ff5f02",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 27,
+        "width": 7,
+        "height": 1
+    },
+    {
+        "id": "1bafa0ca5670de82",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 28,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "16670aa5e37a6e3a",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 29,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "9db3b90b8bacc680",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 31,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "5595a0ae905025cb",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 33,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "75256a7d10a451e6",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 34,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "b39afa1d415a89d0",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 35,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "46a98a391e1d267a",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 36,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "b4cf12b063b5d33c",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 37,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "e58d943db626e682",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "5abc95d5fefc5458",
+        "order": 7,
+        "width": 4,
+        "height": 1
+    },
+    {
+        "id": "5aa9a29031f4826f",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "5abc95d5fefc5458",
+        "order": 11,
+        "width": 4,
+        "height": 1
+    },
+    {
+        "id": "efb55e84b2c9a37a",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "5abc95d5fefc5458",
+        "order": 12,
+        "width": 4,
+        "height": 1
+    },
+    {
+        "id": "42e59ef07fc79ff1",
+        "type": "remote-config",
+        "name": "Node-RED UI",
+        "host": "localhost",
+        "protocol": "http",
+        "port": "1880",
+        "baseurl": "/ui",
+        "instancehash": "t0bove6mnz942pes1bigjep9y39b0rkg04ji3lrz66cmilgu0cn8gssgs5ms4oaa",
+        "server": "nodered02.remote-red.com",
+        "region": "de"
+    },
+    {
+        "id": "5abc95d5fefc5458",
+        "type": "ui_group",
+        "name": "dashboard",
+        "tab": "d426121dc1e29836",
+        "order": 2,
+        "disp": true,
+        "width": "8",
+        "collapse": false
+    },
+    {
+        "id": "d426121dc1e29836",
+        "type": "ui_tab",
+        "name": "Home",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    }
+]

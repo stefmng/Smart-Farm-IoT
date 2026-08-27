@@ -9,9 +9,9 @@
 #include <ESP8266HTTPClient.h>     // Libreria per le richieste HTTP
 #include <DHT.h>                   // Libreria per il sensore DHT11
 
-// Credenziali WiFi
-const char* ssid = "Wind3";            // Nome della rete WiFi
-const char* password = "0bg3w94zr0r8hvkk";        // Password della rete WiFi
+// Credenziali WiFi (NON committare valori reali: inseriscile solo in locale)
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
 
 // URL per comunicazione con Node-RED
 const char* serverDataURL = "http://192.168.1.51:1880/api/data";    // Endpoint per invio dati

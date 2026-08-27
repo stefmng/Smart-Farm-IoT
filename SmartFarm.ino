@@ -42,6 +42,11 @@ float temperature = 0.0;
 float humidity = 0.0;
 int soilMoisture = 0;
 int lightLevel = 0;
+bool lastReadingValid = false;   // true se l'ultima lettura sensori è utilizzabile
+
+// Riconnessione WiFi non bloccante durante il loop
+unsigned long previousReconnectMillis = 0;
+const long reconnectInterval = 5000;   // tentativo ogni 5 secondi se disconnesso
 
 void connectToWiFi() {
   Serial.print("Connessione a WiFi: ");
@@ -69,100 +74,112 @@ void connectToWiFi() {
 }
 
 
-// Funzione per leggere i dati dai sensori
-void readSensorData() {
+// Funzione per leggere i dati dai sensori.
+// Ritorna false se la lettura del DHT11 non è valida (soilMoisture e lightLevel
+// sono interi letti da analogRead/digitalRead: non possono essere NaN, quindi
+// per loro non serve un controllo isnan).
+bool readSensorData() {
   temperature = dht.readTemperature();         // Lettura temperatura
   humidity = dht.readHumidity();               // Lettura umidità
   soilMoisture = analogRead(HYGROMETER_PIN);   // Lettura igrometro
   lightLevel = digitalRead(LDR_PIN);           // Lettura luce (0 = buio, 1 = luce)
 
-  // Controllo validità dei dati
-  /* 
   if (isnan(temperature) || isnan(humidity)) {
-    Serial.println("Errore nella lettura del DHT!");
-    return;
+    Serial.println("Errore nella lettura del DHT11!");
+    return false;
   }
-  if (isnan(soilMoisture)) {
-    Serial.println("Errore nella lettura dell'igrometro!");
-    return;
-  }
-  if (isnan(lightLevel)) {
-    Serial.println("Errore nella lettura del sensore di luminosità!");
-    return;
-  }
-*/
+
   // Stampa su seriale dei valori letti
   Serial.print("Temperatura: "); Serial.println(temperature);
   Serial.print("Umidità aria: "); Serial.println(humidity);
   Serial.print("Umidità suolo: "); Serial.println(soilMoisture);
   Serial.print("Livello luce (digitale): "); Serial.println(lightLevel);
+  return true;
 }
 
 // Funzione per inviare i dati a Node-RED tramite HTTP POST
 void sendToNodeRed() {
-  if (WiFi.status() != WL_CONNECTED) connectToWiFi();  // Assicura connessione
-  if (WiFi.status() == WL_CONNECTED) {
-    WiFiClient client;
-    HTTPClient http;
-    http.begin(client, serverDataURL);                 // Prepara richiesta
-    http.addHeader("Content-Type", "application/json");
+  if (!lastReadingValid) {
+    Serial.println("Invio dati saltato: ultima lettura sensori non valida.");
+    return;
+  }
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("Invio dati saltato: WiFi non connesso.");
+    return;
+  }
 
-    // Crea JSON con i dati
-    String payload = "{\"temperature\":" + String(temperature, 2) +
-                     ",\"humidity\":" + String(humidity, 2) +
-                     ",\"soil_moisture\":" + String(soilMoisture) +
-                     ",\"light_level\":" + String(lightLevel) + "}";
+  WiFiClient client;
+  HTTPClient http;
+  http.begin(client, serverDataURL);                 // Prepara richiesta
+  http.addHeader("Content-Type", "application/json");
 
-    int httpCode = http.POST(payload);  // Invia richiesta
+  // Crea JSON con i dati
+  String payload = "{\"temperature\":" + String(temperature, 2) +
+                   ",\"humidity\":" + String(humidity, 2) +
+                   ",\"soil_moisture\":" + String(soilMoisture) +
+                   ",\"light_level\":" + String(lightLevel) + "}";
+
+  int httpCode = http.POST(payload);  // Invia richiesta
+  if (httpCode > 0) {
     Serial.print("POST risposta: ");
     Serial.println(httpCode);
-    http.end();
+  } else {
+    Serial.print("POST fallito: ");
+    Serial.println(http.errorToString(httpCode));
   }
+  http.end();
+}
+
+// Estrae il valore intero associato a "key:" da una risposta del tipo
+// "pump:0 heat:1 fan:0". Ritorna -1 se la chiave non è presente.
+int extractState(const String &response, const String &key) {
+  String needle = key + ":";
+  int idx = response.indexOf(needle);
+  if (idx < 0) return -1;
+
+  int start = idx + needle.length();
+  int end = response.indexOf(' ', start);
+  String value = (end < 0) ? response.substring(start) : response.substring(start, end);
+  return value.toInt();
+}
+
+// Applica lo stato a un relè, stampando un messaggio leggibile.
+void applyRelayState(int pin, int state, const char* label) {
+  if (state < 0) {
+    Serial.print(label);
+    Serial.println(": campo assente nella risposta, stato invariato.");
+    return;
+  }
+  digitalWrite(pin, state == 1 ? LOW : HIGH);   // relè attivo basso
+  Serial.print(label);
+  Serial.println(state == 1 ? " ACCESO" : " SPENTO");
 }
 
 // Funzione per ricevere comandi da Node-RED tramite HTTP GET
 void receiveControlFromNodeRed() {
-  if (WiFi.status() != WL_CONNECTED) connectToWiFi();
-  if (WiFi.status() == WL_CONNECTED) {
-    WiFiClient client;
-    HTTPClient http;
-    http.begin(client, serverControlURL);   // Prepara richiesta GET
-    int httpCode = http.GET();
-
-    if (httpCode == 200) {
-      String response = http.getString();   // Ottiene risposta
-      Serial.print("Comando ricevuto: ");
-      Serial.println(response);
-
-      // Controllo pompa
-      if (response.indexOf("pump:1") >= 0) {
-        digitalWrite(RELAY_PUMP_PIN, LOW);   // Attiva pompa
-        Serial.println("Pompa ACCESA");
-      } else {
-        digitalWrite(RELAY_PUMP_PIN, HIGH);  // Spegne pompa
-        Serial.println("Pompa SPENTA");
-      }
-
-      // Controllo riscaldamento
-      if (response.indexOf("heat:1") >= 0) {
-        digitalWrite(RELAY_HEATER_PIN, LOW);
-        Serial.println("Riscaldamento ACCESO");
-      } else {
-        digitalWrite(RELAY_HEATER_PIN, HIGH);
-        Serial.println("Riscaldamento SPENTO");
-      }
-
-      // Controllo ventola
-      if (response.indexOf("fan:1") >= 0) {
-        digitalWrite(RELAY_FAN_PIN, LOW);
-        Serial.println("Ventola ACCESA");
-      } else {
-        digitalWrite(RELAY_FAN_PIN, HIGH);
-        Serial.println("Ventola SPENTA");
-      }
-    }
-    http.end();
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("Richiesta comandi saltata: WiFi non connesso.");
+    return;
   }
+
+  WiFiClient client;
+  HTTPClient http;
+  http.begin(client, serverControlURL);   // Prepara richiesta GET
+  int httpCode = http.GET();
+
+  if (httpCode == 200) {
+    String response = http.getString();   // Ottiene risposta
+    Serial.print("Comando ricevuto: ");
+    Serial.println(response);
+
+    applyRelayState(RELAY_PUMP_PIN, extractState(response, "pump"), "Pompa");
+    applyRelayState(RELAY_HEATER_PIN, extractState(response, "heat"), "Riscaldamento");
+    applyRelayState(RELAY_FAN_PIN, extractState(response, "fan"), "Ventola");
+  } else {
+    Serial.print("Richiesta comandi fallita, codice HTTP: ");
+    Serial.println(httpCode);
+  }
+  http.end();
 }
 
 // Setup iniziale del sistema
@@ -186,14 +203,27 @@ void setup() {
   dht.begin();          // Avvia sensore DHT11
 }
 
+// Riconnette il WiFi senza bloccare il loop principale (a differenza di
+// connectToWiFi(), usata solo in setup(), che è bloccante di proposito).
+void maintainWiFi(unsigned long currentMillis) {
+  if (WiFi.status() == WL_CONNECTED) return;
+  if (currentMillis - previousReconnectMillis < reconnectInterval) return;
+
+  previousReconnectMillis = currentMillis;
+  Serial.println("WiFi disconnesso, tentativo di riconnessione...");
+  WiFi.reconnect();
+}
+
 // Loop principale
 void loop() {
   unsigned long currentMillis = millis();
 
+  maintainWiFi(currentMillis);
+
   // Lettura dati sensori ogni 10 secondi
   if (currentMillis - previousSensorMillis >= sensorInterval) {
     previousSensorMillis = currentMillis;
-    readSensorData();
+    lastReadingValid = readSensorData();
   }
 
   // Invio dati a Node-RED ogni 30 secondi

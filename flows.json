@@ -44,7 +44,7 @@
         "type": "function",
         "z": "07d5b8bebb60c751",
         "name": "mappatura grafico",
-        "func": "var temperature = msg.payload.temperature;\nvar humidity = msg.payload.humidity;\nvar soil_moisture = msg.payload.soilMoisture;  // Assumi che 'soilMoisture' sia il valore dal sensore di umidit\u00e0 del terreno\n\nvar tempMsg = {\n    payload: temperature,\n    topic: \"Temperatura\"\n};\n\nvar humMsg = {\n    payload: humidity,\n    topic: \"Umidit\u00e0\"\n};\n// Crea un messaggio per l'umidit\u00e0 del terreno\nvar soilHumMsg = {\n    payload: soil_moisture,\n    topic: \"Umidit\u00e0 Terreno\"\n};\n\nreturn [[tempMsg, humMsg, soilHumMsg]];\n",
+        "func": "var temperature = msg.payload.temperature;\nvar humidity = msg.payload.humidity;\nvar soil_moisture = msg.payload.soilMoisture;  // Assumi che 'soilMoisture' sia il valore dal sensore di umidità del terreno\n\nvar tempMsg = {\n    payload: temperature,\n    topic: \"Temperatura\"\n};\n\nvar humMsg = {\n    payload: humidity,\n    topic: \"Umidità\"\n};\n// Crea un messaggio per l'umidità del terreno\nvar soilHumMsg = {\n    payload: soil_moisture,\n    topic: \"Umidità Terreno\"\n};\n\nreturn [[tempMsg, humMsg, soilHumMsg]];\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -246,8 +246,8 @@
         "id": "ee1da73ea05cbe6e",
         "type": "function",
         "z": "07d5b8bebb60c751",
-        "name": "Genera comando rel\u00e8",
-        "func": "// ------------------------ Funzione di controllo Node-RED ------------------------\n// Scopo: determinare lo stato di pompa, riscaldatore e ventola\n//        dando priorit\u00e0 a eventuali comandi manuali provenienti dalla dashboard\n//        e, in loro assenza, applicare semplici regole automatiche\n// --------------------------------------------------------------------------------\n\n// Inizializza gli attuatori a 0 (0 = OFF, 1 = ON)\nlet pump = 0;   // Pompa di irrigazione\nlet heat = 0;   // Riscaldatore\nlet fan = 0;   // Ventola di ventilazione\n\n// ---------------------- Lettura valori dal contesto di flusso -------------------\nlet soil = flow.get(\"soil_moisture\") || 0; // Umidit\u00e0 suolo (0-1023, valore ADC)\nlet temp = flow.get(\"temperature\") || 0; // Temperatura ambiente in \u00b0C\nlet hum = flow.get(\"humidity\") || 0; // Umidit\u00e0 relativa in %\n\nlet manual_pump = flow.get(\"manual_pump\"); // Override manuale pompa (0/1)\nlet manual_heat = flow.get(\"manual_heat\"); // Override manuale riscaldatore (0/1)\nlet manual_fan = flow.get(\"manual_fan\");  // Override manuale ventola (0/1)\n\n// ----------------------------- Logica di automazione ----------------------------\n\n// POMPA: priorit\u00e0 al comando manuale, altrimenti irriga se il suolo \u00e8 secco\nif (manual_pump !== undefined) {            // Se impostato dalla dashboard\u2026\n    pump = parseInt(manual_pump);           // \u2026 usa il valore manuale\n} else if (soil < 300) {                    // Altrimenti irriga se soil < 300\n    pump = 1;\n}\n\n// RISCALDATORE: priorit\u00e0 al comando manuale, altrimenti accende se fa freddo\nif (manual_heat !== undefined) {\n    heat = parseInt(manual_heat);\n} else if (temp < 20) {                     // Temperatura sotto i 20 \u00b0C\n    heat = 1;\n}\n\n// VENTOLA: priorit\u00e0 al comando manuale, altrimenti accende se fa caldo o umido\nif (manual_fan !== undefined) {\n    fan = parseInt(manual_fan);\n} else if (temp > 25 || hum > 70) {         // Temp > 25 \u00b0C **oppure** Umidit\u00e0 > 70 %\n    fan = 1;\n}\n\n// ----------------------------- Output verso NodeMCU -----------------------------\nmsg.payload = `pump:${pump} heat:${heat} fan:${fan}`; // Es.: \"pump:1 heat:0 fan:1\"\nreturn msg;",
+        "name": "Genera comando relè",
+        "func": "// ------------------------ Funzione di controllo Node-RED ------------------------\n// Scopo: determinare lo stato di pompa, riscaldatore e ventola\n//        dando priorità a eventuali comandi manuali provenienti dalla dashboard\n//        e, in loro assenza, applicare semplici regole automatiche\n// --------------------------------------------------------------------------------\n\n// Inizializza gli attuatori a 0 (0 = OFF, 1 = ON)\nlet pump = 0;   // Pompa di irrigazione\nlet heat = 0;   // Riscaldatore\nlet fan = 0;   // Ventola di ventilazione\n\n// ---------------------- Lettura valori dal contesto di flusso -------------------\nlet soil = flow.get(\"soil_moisture\") || 0; // Umidità suolo (0-1023, valore ADC)\nlet temp = flow.get(\"temperature\") || 0; // Temperatura ambiente in °C\nlet hum = flow.get(\"humidity\") || 0; // Umidità relativa in %\n\nlet manual_pump = flow.get(\"manual_pump\"); // Override manuale pompa (0/1)\nlet manual_heat = flow.get(\"manual_heat\"); // Override manuale riscaldatore (0/1)\nlet manual_fan = flow.get(\"manual_fan\");  // Override manuale ventola (0/1)\n\n// ----------------------------- Logica di automazione ----------------------------\n\n// POMPA: priorità al comando manuale, altrimenti irriga se il suolo è secco\nif (manual_pump !== undefined) {            // Se impostato dalla dashboard…\n    pump = parseInt(manual_pump);           // … usa il valore manuale\n} else if (soil < 300) {                    // Altrimenti irriga se soil < 300\n    pump = 1;\n}\n\n// RISCALDATORE: priorità al comando manuale, altrimenti accende se fa freddo\nif (manual_heat !== undefined) {\n    heat = parseInt(manual_heat);\n} else if (temp < 20) {                     // Temperatura sotto i 20 °C\n    heat = 1;\n}\n\n// VENTOLA: priorità al comando manuale, altrimenti accende se fa caldo o umido\nif (manual_fan !== undefined) {\n    fan = parseInt(manual_fan);\n} else if (temp > 25 || hum > 70) {         // Temp > 25 °C **oppure** Umidità > 70 %\n    fan = 1;\n}\n\n// ----------------------------- Output verso NodeMCU -----------------------------\nmsg.payload = `pump:${pump} heat:${heat} fan:${fan}`; // Es.: \"pump:1 heat:0 fan:1\"\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
@@ -300,10 +300,10 @@
         "z": "07d5b8bebb60c751",
         "name": "Grafico ",
         "group": "5abc95d5fefc5458",
-        "order": 4,
+        "order": 10,
         "width": 4,
         "height": 3,
-        "label": "grafico temperatura e umidit\u00e0",
+        "label": "grafico temperatura e umidità",
         "chartType": "line",
         "legend": "false",
         "xformat": "HH:mm:ss",
@@ -435,7 +435,7 @@
         "id": "35ad132166d87e82",
         "type": "function",
         "z": "07d5b8bebb60c751",
-        "name": "Rileva stato Rel\u00e8",
+        "name": "Rileva stato Relè",
         "func": "// msg.payload contiene: \"pump:1 heat:0 fan:1\"\nlet parts = msg.payload.split(\" \");\nlet state = {\n    pump: parts[0].split(\":\")[1],\n    heat: parts[1].split(\":\")[1],\n    fan: parts[2].split(\":\")[1]\n};\nmsg.pumpState = state.pump;\nmsg.heatState = state.heat;\nmsg.fanState = state.fan;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
@@ -455,8 +455,8 @@
         "id": "0a36d9a6e1b9a518",
         "type": "ui_text",
         "z": "07d5b8bebb60c751",
-        "group": "g_controllo_manuale01",
-        "order": 4,
+        "group": "5abc95d5fefc5458",
+        "order": 9,
         "width": 4,
         "height": 1,
         "name": "",
@@ -477,7 +477,7 @@
         "width": 4,
         "height": 3,
         "gtype": "gage",
-        "title": "Umidit\u00e0",
+        "title": "Umidità",
         "label": "%",
         "format": "{{msg.payload.humidity}}",
         "min": 0,
@@ -498,7 +498,7 @@
         "type": "ui_text",
         "z": "07d5b8bebb60c751",
         "group": "5abc95d5fefc5458",
-        "order": 5,
+        "order": 4,
         "width": 4,
         "height": 1,
         "name": "",
@@ -514,7 +514,7 @@
         "type": "function",
         "z": "07d5b8bebb60c751",
         "name": "YL-69",
-        "func": "// Estrae il valore dell'umidit\u00e0 del suolo dal payload ricevuto\nlet soil_Moisture = msg.payload.soil_moisture;\n\n// Imposta solo quel valore come payload in uscita\nmsg.payload = soil_Moisture;\n\nreturn msg;\n",
+        "func": "// Estrae il valore dell'umidità del suolo dal payload ricevuto\nlet soil_Moisture = msg.payload.soil_moisture;\n\n// Imposta solo quel valore come payload in uscita\nmsg.payload = soil_Moisture;\n\nreturn msg;\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -607,8 +607,8 @@
         "name": "",
         "label": "Irrigazione manuale",
         "tooltip": "",
-        "group": "g_controllo_manuale01",
-        "order": 1,
+        "group": "5abc95d5fefc5458",
+        "order": 6,
         "width": 4,
         "height": 1,
         "passthru": true,
@@ -638,8 +638,8 @@
         "name": "",
         "label": "Ventilazione manuale",
         "tooltip": "",
-        "group": "g_controllo_manuale01",
-        "order": 3,
+        "group": "5abc95d5fefc5458",
+        "order": 8,
         "width": 4,
         "height": 1,
         "passthru": true,
@@ -669,8 +669,8 @@
         "name": "",
         "label": "Riscaldamento manuale",
         "tooltip": "",
-        "group": "g_controllo_manuale01",
-        "order": 2,
+        "group": "5abc95d5fefc5458",
+        "order": 5,
         "width": 4,
         "height": 1,
         "passthru": true,
@@ -807,6 +807,336 @@
         ]
     },
     {
+        "id": "8cfc367eccc5c1fb",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "2595e56ab092a9e7",
+        "order": 1,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "4dd6562f5536a564",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "2595e56ab092a9e7",
+        "order": 1,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "729a0bc2523f252e",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 1,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "23c6cbd54592256c",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 2,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "1a44ab658281441e",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 3,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "51dbd56a825810a7",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 6,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "7d0f80b0c754192e",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 7,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "3ce2988b4a3075f7",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 8,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "5e0ad1ab83e747ae",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 9,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "e85a68305d0362f5",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 10,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "2df9a5fb97aba830",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 11,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "ce48b0f2d6a434b3",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 12,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "30e41a26565c1287",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 13,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "f2619c8bb08d5255",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 15,
+        "width": 3,
+        "height": 1
+    },
+    {
+        "id": "52fcef69d2f7c06f",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 17,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "6425615854d1e5e2",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 18,
+        "width": 6,
+        "height": 1
+    },
+    {
+        "id": "a3a83d9ba1176b81",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 19,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "e2935b4574eb5166",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 21,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "9acd0f340b1ae66b",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 22,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "3329b29d41153572",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 24,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "a9c1864fc80b3a61",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 25,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "dd089589c8ff5f02",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 27,
+        "width": 7,
+        "height": 1
+    },
+    {
+        "id": "1bafa0ca5670de82",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 28,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "16670aa5e37a6e3a",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 29,
+        "width": 12,
+        "height": 1
+    },
+    {
+        "id": "9db3b90b8bacc680",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 31,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "5595a0ae905025cb",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 33,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "75256a7d10a451e6",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 34,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "b39afa1d415a89d0",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 35,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "46a98a391e1d267a",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 36,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "b4cf12b063b5d33c",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "",
+        "order": 37,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "e58d943db626e682",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "5abc95d5fefc5458",
+        "order": 7,
+        "width": 4,
+        "height": 1
+    },
+    {
+        "id": "5aa9a29031f4826f",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "5abc95d5fefc5458",
+        "order": 11,
+        "width": 4,
+        "height": 1
+    },
+    {
+        "id": "efb55e84b2c9a37a",
+        "type": "ui_spacer",
+        "z": "07d5b8bebb60c751",
+        "name": "spacer",
+        "group": "5abc95d5fefc5458",
+        "order": 12,
+        "width": 4,
+        "height": 1
+    },
+    {
         "id": "42e59ef07fc79ff1",
         "type": "remote-config",
         "name": "Node-RED UI",
@@ -821,9 +1151,9 @@
     {
         "id": "5abc95d5fefc5458",
         "type": "ui_group",
-        "name": "Monitoraggio",
+        "name": "dashboard",
         "tab": "d426121dc1e29836",
-        "order": 1,
+        "order": 2,
         "disp": true,
         "width": "8",
         "collapse": false
@@ -835,78 +1165,5 @@
         "icon": "dashboard",
         "disabled": false,
         "hidden": false
-    },
-    {
-        "id": "g_controllo_manuale01",
-        "type": "ui_group",
-        "name": "Controllo Manuale",
-        "tab": "d426121dc1e29836",
-        "order": 2,
-        "disp": true,
-        "width": "8",
-        "collapse": false
-    },
-    {
-        "id": "theme_smartfarm01",
-        "type": "ui_base",
-        "theme": {
-            "name": "theme-light",
-            "lightTheme": {
-                "default": "#2E7D32",
-                "baseColor": "#2E7D32",
-                "baseBackgroundColor": "#F4FBF4",
-                "surface": "#FFFFFF",
-                "reset": false,
-                "edited": true
-            },
-            "darkTheme": {
-                "default": "#66BB6A",
-                "baseColor": "#66BB6A",
-                "baseBackgroundColor": "#1B2A1C",
-                "surface": "#213421",
-                "reset": false,
-                "edited": true
-            },
-            "customTheme": {
-                "name": "Smart Farm",
-                "default": "#2E7D32",
-                "baseColor": "#2E7D32",
-                "baseBackgroundColor": "#F4FBF4"
-            },
-            "themeState": {
-                "base-color": {
-                    "value": "#2E7D32",
-                    "edited": true
-                },
-                "background-color": {
-                    "value": "#F4FBF4",
-                    "edited": true
-                }
-            },
-            "angularTheme": {
-                "primary": "green",
-                "accents": "orange",
-                "warn": "red",
-                "background": "grey"
-            }
-        },
-        "site": {
-            "name": "Smart Farm IoT",
-            "hideToolbar": "false",
-            "allowSwipe": "false",
-            "lockMenu": "false",
-            "allowTempTheme": "true",
-            "dateFormat": "DD/MM/YYYY",
-            "sizes": {
-                "sx": 48,
-                "sy": 48,
-                "gx": 6,
-                "gy": 6,
-                "cx": 6,
-                "cy": 6,
-                "px": 0,
-                "py": 0
-            }
-        }
     }
 ]

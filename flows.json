@@ -8,6 +8,46 @@
         "env": []
     },
     {
+        "id": "42e59ef07fc79ff1",
+        "type": "remote-config",
+        "name": "Node-RED UI",
+        "host": "localhost",
+        "protocol": "http",
+        "port": "1880",
+        "baseurl": "/ui",
+        "instancehash": "t0bove6mnz942pes1bigjep9y39b0rkg04ji3lrz66cmilgu0cn8gssgs5ms4oaa",
+        "server": "nodered02.remote-red.com",
+        "region": "de"
+    },
+    {
+        "id": "d426121dc1e29836",
+        "type": "ui_tab",
+        "name": "Home",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "g_controllo_manuale01",
+        "type": "ui_group",
+        "name": "Controllo Manuale",
+        "tab": "d426121dc1e29836",
+        "order": 2,
+        "disp": true,
+        "width": "8",
+        "collapse": false
+    },
+    {
+        "id": "5abc95d5fefc5458",
+        "type": "ui_group",
+        "name": "Monitoraggio",
+        "tab": "d426121dc1e29836",
+        "order": 1,
+        "disp": true,
+        "width": "8",
+        "collapse": false
+    },
+    {
         "id": "45c0178bf5462f5a",
         "type": "http in",
         "z": "07d5b8bebb60c751",
@@ -55,7 +95,8 @@
         "y": 800,
         "wires": [
             [
-                "70fe8268fb6f0c4a"
+                "70fe8268fb6f0c4a",
+                "v2_chart"
             ]
         ]
     },
@@ -64,7 +105,7 @@
         "type": "debug",
         "z": "07d5b8bebb60c751",
         "name": "debug 2",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": true,
         "tostatus": false,
@@ -94,7 +135,9 @@
             [
                 "4e5923102e9dbdef",
                 "2acf146c846df8bc",
-                "7eef3ed96b9ce14e"
+                "7eef3ed96b9ce14e",
+                "v2_gauge_temp",
+                "v2_gauge_hum"
             ]
         ]
     },
@@ -193,7 +236,7 @@
         "type": "debug",
         "z": "07d5b8bebb60c751",
         "name": "Schedina Offline",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
@@ -300,7 +343,7 @@
         "z": "07d5b8bebb60c751",
         "name": "Grafico ",
         "group": "5abc95d5fefc5458",
-        "order": 10,
+        "order": 4,
         "width": 4,
         "height": 3,
         "label": "grafico temperatura e umidità",
@@ -406,7 +449,8 @@
         "wires": [
             [
                 "d8c7d100dbb5891a",
-                "f56b63b379e4f3b4"
+                "f56b63b379e4f3b4",
+                "v2_text_luce"
             ]
         ]
     },
@@ -447,7 +491,8 @@
         "y": 1040,
         "wires": [
             [
-                "0a36d9a6e1b9a518"
+                "0a36d9a6e1b9a518",
+                "v2_text_attuatori"
             ]
         ]
     },
@@ -455,8 +500,8 @@
         "id": "0a36d9a6e1b9a518",
         "type": "ui_text",
         "z": "07d5b8bebb60c751",
-        "group": "5abc95d5fefc5458",
-        "order": 9,
+        "group": "g_controllo_manuale01",
+        "order": 4,
         "width": 4,
         "height": 1,
         "name": "",
@@ -498,7 +543,7 @@
         "type": "ui_text",
         "z": "07d5b8bebb60c751",
         "group": "5abc95d5fefc5458",
-        "order": 4,
+        "order": 5,
         "width": 4,
         "height": 1,
         "name": "",
@@ -526,7 +571,8 @@
         "wires": [
             [
                 "6548b9cd136e288b",
-                "dc235883bb89fbdc"
+                "dc235883bb89fbdc",
+                "v2_gauge_soil"
             ]
         ]
     },
@@ -556,7 +602,8 @@
         "y": 1100,
         "wires": [
             [
-                "ce99f0d04ab5d8fd"
+                "ce99f0d04ab5d8fd",
+                "v2_switch_irrig"
             ]
         ]
     },
@@ -576,7 +623,8 @@
         "y": 1140,
         "wires": [
             [
-                "427084b59322decf"
+                "427084b59322decf",
+                "v2_switch_vent"
             ]
         ]
     },
@@ -596,7 +644,8 @@
         "y": 1180,
         "wires": [
             [
-                "6cfa7bdcaf98083c"
+                "6cfa7bdcaf98083c",
+                "v2_switch_risc"
             ]
         ]
     },
@@ -607,8 +656,8 @@
         "name": "",
         "label": "Irrigazione manuale",
         "tooltip": "",
-        "group": "5abc95d5fefc5458",
-        "order": 6,
+        "group": "g_controllo_manuale01",
+        "order": 1,
         "width": 4,
         "height": 1,
         "passthru": true,
@@ -638,8 +687,8 @@
         "name": "",
         "label": "Ventilazione manuale",
         "tooltip": "",
-        "group": "5abc95d5fefc5458",
-        "order": 8,
+        "group": "g_controllo_manuale01",
+        "order": 3,
         "width": 4,
         "height": 1,
         "passthru": true,
@@ -669,8 +718,8 @@
         "name": "",
         "label": "Riscaldamento manuale",
         "tooltip": "",
-        "group": "5abc95d5fefc5458",
-        "order": 5,
+        "group": "g_controllo_manuale01",
+        "order": 2,
         "width": 4,
         "height": 1,
         "passthru": true,
@@ -698,7 +747,7 @@
         "type": "debug",
         "z": "07d5b8bebb60c751",
         "name": "debug 3",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": true,
         "tostatus": false,
@@ -715,7 +764,7 @@
         "type": "debug",
         "z": "07d5b8bebb60c751",
         "name": "debug 4",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": true,
         "tostatus": false,
@@ -732,7 +781,7 @@
         "type": "debug",
         "z": "07d5b8bebb60c751",
         "name": "debug 5",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": true,
         "tostatus": false,
@@ -807,363 +856,452 @@
         ]
     },
     {
-        "id": "8cfc367eccc5c1fb",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "2595e56ab092a9e7",
-        "order": 1,
-        "width": 1,
-        "height": 1
+        "id": "v2_base",
+        "type": "ui-base",
+        "name": "Smart Farm 2.0",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
     },
     {
-        "id": "4dd6562f5536a564",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "2595e56ab092a9e7",
-        "order": 1,
-        "width": 1,
-        "height": 1
+        "id": "v2_theme",
+        "type": "ui-theme",
+        "name": "Serra Verde",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#2E7D32",
+            "bgPage": "#F4FBF4",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9e6d9"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "8px",
+            "widgetGap": "12px"
+        }
     },
     {
-        "id": "729a0bc2523f252e",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 1,
-        "width": 12,
-        "height": 1
-    },
-    {
-        "id": "23c6cbd54592256c",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 2,
-        "width": 12,
-        "height": 1
-    },
-    {
-        "id": "1a44ab658281441e",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 3,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "51dbd56a825810a7",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 6,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "7d0f80b0c754192e",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 7,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "3ce2988b4a3075f7",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 8,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "5e0ad1ab83e747ae",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 9,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "e85a68305d0362f5",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 10,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "2df9a5fb97aba830",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 11,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "ce48b0f2d6a434b3",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 12,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "30e41a26565c1287",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 13,
-        "width": 12,
-        "height": 1
-    },
-    {
-        "id": "f2619c8bb08d5255",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 15,
-        "width": 3,
-        "height": 1
-    },
-    {
-        "id": "52fcef69d2f7c06f",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 17,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "6425615854d1e5e2",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 18,
-        "width": 6,
-        "height": 1
-    },
-    {
-        "id": "a3a83d9ba1176b81",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 19,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "e2935b4574eb5166",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 21,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "9acd0f340b1ae66b",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 22,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "3329b29d41153572",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 24,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "a9c1864fc80b3a61",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 25,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "dd089589c8ff5f02",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 27,
-        "width": 7,
-        "height": 1
-    },
-    {
-        "id": "1bafa0ca5670de82",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 28,
-        "width": 12,
-        "height": 1
-    },
-    {
-        "id": "16670aa5e37a6e3a",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 29,
-        "width": 12,
-        "height": 1
-    },
-    {
-        "id": "9db3b90b8bacc680",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 31,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "5595a0ae905025cb",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 33,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "75256a7d10a451e6",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 34,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "b39afa1d415a89d0",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 35,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "46a98a391e1d267a",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 36,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "b4cf12b063b5d33c",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "",
-        "order": 37,
-        "width": 1,
-        "height": 1
-    },
-    {
-        "id": "e58d943db626e682",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "5abc95d5fefc5458",
-        "order": 7,
-        "width": 4,
-        "height": 1
-    },
-    {
-        "id": "5aa9a29031f4826f",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "5abc95d5fefc5458",
-        "order": 11,
-        "width": 4,
-        "height": 1
-    },
-    {
-        "id": "efb55e84b2c9a37a",
-        "type": "ui_spacer",
-        "z": "07d5b8bebb60c751",
-        "name": "spacer",
-        "group": "5abc95d5fefc5458",
-        "order": 12,
-        "width": 4,
-        "height": 1
-    },
-    {
-        "id": "42e59ef07fc79ff1",
-        "type": "remote-config",
-        "name": "Node-RED UI",
-        "host": "localhost",
-        "protocol": "http",
-        "port": "1880",
-        "baseurl": "/ui",
-        "instancehash": "t0bove6mnz942pes1bigjep9y39b0rkg04ji3lrz66cmilgu0cn8gssgs5ms4oaa",
-        "server": "nodered02.remote-red.com",
-        "region": "de"
-    },
-    {
-        "id": "5abc95d5fefc5458",
-        "type": "ui_group",
-        "name": "dashboard",
-        "tab": "d426121dc1e29836",
-        "order": 2,
-        "disp": true,
-        "width": "8",
-        "collapse": false
-    },
-    {
-        "id": "d426121dc1e29836",
-        "type": "ui_tab",
+        "id": "v2_page",
+        "type": "ui-page",
         "name": "Home",
-        "icon": "dashboard",
+        "ui": "v2_base",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "v2_theme",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "v2_group_monitor",
+        "type": "ui-group",
+        "name": "Monitoraggio",
+        "page": "v2_page",
+        "width": 12,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
         "disabled": false,
-        "hidden": false
+        "groupType": "default"
+    },
+    {
+        "id": "v2_group_control",
+        "type": "ui-group",
+        "name": "Controllo Manuale",
+        "page": "v2_page",
+        "width": 12,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "v2_gauge_temp",
+        "type": "ui-gauge",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "group": "v2_group_monitor",
+        "order": 1,
+        "value": "payload.temperature",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Temperatura",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "color": "#5CD65C",
+                "from": 0
+            },
+            {
+                "color": "#FFC800",
+                "from": 10
+            },
+            {
+                "color": "#EA5353",
+                "from": 30
+            }
+        ],
+        "min": 0,
+        "max": 50,
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 2020,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "v2_gauge_hum",
+        "type": "ui-gauge",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "group": "v2_group_monitor",
+        "order": 2,
+        "value": "payload.humidity",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Umidità",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "color": "#5CD65C",
+                "from": 0
+            },
+            {
+                "color": "#FFC800",
+                "from": 10
+            },
+            {
+                "color": "#2397D1",
+                "from": 30
+            }
+        ],
+        "min": 0,
+        "max": 50,
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 2020,
+        "y": 480,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "v2_gauge_soil",
+        "type": "ui-gauge",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "group": "v2_group_monitor",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Terreno",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "color": "#5CD65C",
+                "from": 0
+            },
+            {
+                "color": "#FFC800",
+                "from": 30
+            },
+            {
+                "color": "#EA5353",
+                "from": 70
+            }
+        ],
+        "min": 0,
+        "max": 100,
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 2020,
+        "y": 560,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "v2_chart",
+        "type": "ui-chart",
+        "z": "07d5b8bebb60c751",
+        "group": "v2_group_monitor",
+        "name": "",
+        "label": "Grafico temperatura e umidità",
+        "order": 4,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": null,
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "100",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#2E7D32",
+            "#3a88fe",
+            "#00c7fc",
+            "#ff4013",
+            "#A347E1"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 2020,
+        "y": 640,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "v2_text_luce",
+        "type": "ui-text",
+        "z": "07d5b8bebb60c751",
+        "group": "v2_group_monitor",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Stato Luce",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "Helvetica",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 2020,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "v2_switch_irrig",
+        "type": "ui-switch",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "label": "Irrigazione manuale",
+        "group": "v2_group_control",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": false,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 2020,
+        "y": 800,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "v2_switch_risc",
+        "type": "ui-switch",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "label": "Riscaldamento manuale",
+        "group": "v2_group_control",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": false,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 2020,
+        "y": 880,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "v2_switch_vent",
+        "type": "ui-switch",
+        "z": "07d5b8bebb60c751",
+        "name": "",
+        "label": "Ventilazione manuale",
+        "group": "v2_group_control",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": false,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 2020,
+        "y": 960,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "v2_text_attuatori",
+        "type": "ui-text",
+        "z": "07d5b8bebb60c751",
+        "group": "v2_group_control",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Stato attuatori",
+        "format": "{{msg.payload}}",
+        "layout": "col-center",
+        "style": false,
+        "font": "Helvetica",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 2020,
+        "y": 1040,
+        "wires": []
     }
 ]

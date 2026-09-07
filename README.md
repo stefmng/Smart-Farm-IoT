@@ -17,7 +17,7 @@ Questo progetto rappresenta una serra intelligente  basata su IoT, sviluppata pe
 * **Software**:
 
   * [Node-RED](https://nodered.org/) per il monitoraggio dei dati, la logica di automazione e l’interfaccia dashboard.
-  * Dashboard Node-RED per visualizzazione in tempo reale (gauge, grafici, switch manuali).
+  * Dashboard Node-RED per visualizzazione in tempo reale (gauge, grafici, switch manuali), disponibile sia nella versione classica (`node-red-dashboard`) che nella nuova Dashboard 2.0 (`@flowfuse/node-red-dashboard`).
   * Comunicazione via HTTP (metodo GET/POST) tra NodeMCU e Node-RED.
 
 ## 📂 Struttura del progetto
@@ -45,10 +45,16 @@ Questo progetto rappresenta una serra intelligente  basata su IoT, sviluppata pe
 
 1. Caricare `SerraDefinitiva.ino` su NodeMCU.
 2. Importare `flowFinale.json` in Node-RED.
-3. Avviare Node-RED e accedere alla dashboard all’indirizzo:
+3. Avviare Node-RED e accedere alla dashboard classica all’indirizzo:
 
    ```
    http://localhost:1880/ui
+   ```
+
+   oppure alla nuova Dashboard 2.0 all’indirizzo:
+
+   ```
+   http://localhost:1880/dashboard
    ```
 4. Collegare i sensori/attuatori al NodeMCU secondo lo schema indicato nel codice.
 
